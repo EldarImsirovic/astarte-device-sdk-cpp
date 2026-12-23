@@ -18,6 +18,7 @@
 #include <string>
 #include <string_view>
 
+#include "astarte_device_sdk/connection_state.hpp"
 #include "astarte_device_sdk/data.hpp"
 #include "astarte_device_sdk/device.hpp"
 #include "astarte_device_sdk/errors.hpp"
@@ -95,10 +96,37 @@ class DeviceGrpc : public Device {
   auto connect() -> astarte_tl::expected<void, Error> override;
 
   /**
-   * @brief Checks connectivity status.
-   * @return True if the device is fully connected to Astarte, false otherwise.
+   * @brief Checks connectivity status with the message hub.
+   * @details For the gRPC transport, this indicates whether the device is currently
+   * attached to the Astarte Message Hub daemon. To query whether the Message Hub itself
+   * is connected to Astarte, use @ref query_is_connected().
+   * @return True if the device is attached to the message hub, false otherwise.
    */
   [[nodiscard]] auto is_connected() const -> bool override;
+
+  /**
+   * @brief Queries the message hub via RPC to check if the device is registered with Astarte.
+   * @return An expected containing bool on success or Error on failure.
+   */
+  auto query_is_registered() -> astarte_tl::expected<bool, Error>;
+
+  /**
+   * @brief Queries the message hub via RPC to check if the device is connected with Astarte.
+   * @return An expected containing bool on success or Error on failure.
+   */
+  auto query_is_connected() -> astarte_tl::expected<bool, Error>;
+
+  /**
+   * @brief Queries the message hub via RPC to check if the device is online with Astarte.
+   * @return An expected containing bool on success or Error on failure.
+   */
+  auto query_is_online() -> astarte_tl::expected<bool, Error>;
+
+  /**
+   * @brief Queries the message hub via RPC to get the device connection state.
+   * @return An expected containing ConnectionState on success or Error on failure.
+   */
+  auto query_connection_state() -> astarte_tl::expected<ConnectionState, Error>;
 
   /**
    * @brief Disconnects the device from Astarte.
